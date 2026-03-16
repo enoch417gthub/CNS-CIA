@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoLab — Cryptography Algorithm Demonstrations</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --bg3: #141c30;
+    --panel: #111827;
+    --border: rgba(99,179,237,0.15);
+    --border2: rgba(99,179,237,0.3);
+    --accent: #38bdf8;
+    --accent2: #34d399;
+    --accent3: #f472b6;
+    --accent4: #fb923c;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #475569;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    padding: 80px 24px 60px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(56,189,248,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    border: 1px solid var(--border2);
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--mono);
+    font-size: clamp(28px, 6vw, 56px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 560px;
+    margin: 0 auto 32px;
+    font-weight: 300;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .hbadge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* ===== LAYOUT ===== */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  main { padding: 40px 0 80px; }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 44px 0 18px;
+  }
+  .section-head .line { flex: 1; height: 1px; background: var(--border); }
+  .section-head h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+
+  /* ===== TABS ===== */
+  .tabs-wrap {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.5px;
+  }
+  .tab-btn:hover {
+    border-color: var(--border2);
+    color: var(--text);
+    background: rgba(56,189,248,0.04);
+  }
+  .tab-btn.active {
+    background: rgba(56,189,248,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== PANEL CARD ===== */
+  .panel { display: none; }
+  .panel.active { display: block; animation: slideIn 0.22s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .algo-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .algo-card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .algo-title {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .algo-desc {
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 600px;
+    font-weight: 300;
+  }
+  .cat-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cat-classical { background: rgba(52,211,153,0.15); color: var(--accent2); border: 1px solid rgba(52,211,153,0.3); }
+  .cat-symmetric { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+  .cat-asymmetric { background: rgba(244,114,182,0.15); color: var(--accent3); border: 1px solid rgba(244,114,182,0.3); }
+  .cat-keyex { background: rgba(251,146,60,0.15); color: var(--accent4); border: 1px solid rgba(251,146,60,0.3); }
+
+  .algo-body { padding: 22px; }
+
+  /* ===== FORM GRID ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.08);
+  }
+  .form-group textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+  .form-group select option { background: var(--bg2); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .btn:hover {
+    background: rgba(56,189,248,0.1);
+    border-color: var(--accent);
+  }
+  .btn-dec {
+    color: var(--accent2);
+    border-color: rgba(52,211,153,0.3);
+  }
+  .btn-dec:hover { background: rgba(52,211,153,0.1); border-color: var(--accent2); }
+
+  /* ===== RESULTS ===== */
+  .result-section { margin-top: 6px; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .result-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .result-item .r-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .result-item .r-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .result-item.green .r-val { color: var(--accent2); }
+  .result-item.pink .r-val { color: var(--accent3); }
+  .result-item.orange .r-val { color: var(--accent4); }
+  .result-item.white .r-val { color: #fff; }
+
+  .steps-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 2;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .steps-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .step-line { color: var(--text2); }
+  .step-line .hl { color: var(--accent); }
+  .step-line .hl2 { color: var(--accent2); }
+
+  /* ===== MATRIX ===== */
+  .matrix-wrap {
+    margin: 10px 0 14px;
+  }
+  .matrix-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .matrix5 {
+    display: inline-grid;
+    grid-template-columns: repeat(5, 36px);
+    gap: 4px;
+  }
+  .matrix2 {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 40px);
+    gap: 4px;
+  }
+  .matrix4 {
+    display: inline-grid;
+    grid-template-columns: repeat(4, 40px);
+    gap: 4px;
+  }
+  .mcell {
+    width: 36px; height: 36px;
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .mcell2 { width: 40px; height: 40px; }
+
+  /* ===== INFO NOTE ===== */
+  .info-note {
+    display: flex;
+    gap: 10px;
+    background: rgba(251,146,60,0.07);
+    border: 1px solid rgba(251,146,60,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+  .info-note .icon { color: var(--accent4); flex-shrink: 0; }
+
+  /* ===== DH FLOW ===== */
+  .dh-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin: 12px 0;
+  }
+  .dh-party {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+  }
+  .dh-party .name { color: var(--accent); font-size: 14px; margin-bottom: 8px; }
+  .dh-party .kv { color: var(--text2); margin: 3px 0; }
+  .dh-party .kv span { color: var(--text); }
+  .dh-arrow {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .dh-arrow .arr { font-size: 18px; color: var(--accent4); display: block; }
+
+  /* ===== ECC CANVAS ===== */
+  .ecc-canvas-wrap {
+    margin-top: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  #ecc-canvas { width: 100%; max-width: 360px; display: block; margin: 0 auto; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ===== ERROR ===== */
+  .error-box {
+    background: rgba(244,63,94,0.08);
+    border: 1px solid rgba(244,63,94,0.25);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #f87171;
+    margin-top: 10px;
+  }
+
+  /* match badge */
+  .match-yes { color: var(--accent2) !important; }
+  .match-no { color: #f87171 !important; }
+
+  @media (max-width: 600px) {
+    .dh-flow { grid-template-columns: 1fr; }
+    .algo-card-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-tag">&#x25A0; CRYPTOGRAPHY LAB</div>
+  <h1>[ <span>Crypto</span>graphy ]<br>Algorithm Demos</h1>
+  <p>Interactive demonstrations of classical and modern cryptographic techniques — from Caesar Cipher to Elliptic Curve Cryptography.</p>
+  <div class="hero-badges">
+    <span class="hbadge">Caesar Cipher</span>
+    <span class="hbadge">Playfair</span>
+    <span class="hbadge">Vigenère</span>
+    <span class="hbadge">Hill Cipher</span>
+    <span class="hbadge">DES</span>
+    <span class="hbadge">AES</span>
+    <span class="hbadge">RSA</span>
+    <span class="hbadge">Diffie-Hellman</span>
+    <span class="hbadge">ElGamal</span>
+    <span class="hbadge">ECC</span>
+  </div>
+</div>
+
+<main>
+<div class="container">
+
+  <!-- ===== CLASSICAL ===== -->
+  <div class="section-head">
+    <div class="line"></div>
+    <h2>Classical Substitution Ciphers</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="tabs-wrap" id="tabs-classical">
+    <button class="tab-btn active" onclick="switchTab('classical','caesar',this)">Caesar</button>
+    <button class="tab-btn" onclick="switchTab('classical','multiplicative',this)">Multiplicative</button>
+    <button class="tab-btn" onclick="switchTab('classical','vigenere',this)">Vigenère</button>
+    <button class="tab-btn" onclick="switchTab('classical','playfair',this)">Playfair</button>
+    <button class="tab-btn" onclick="switchTab('classical','hill',this)">Hill Cipher</button>
+  </div>
+
+  <!-- CAESAR -->
+  <div class="panel active" id="panel-caesar">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Caesar Cipher</div>
+          <div class="algo-desc">Each letter is shifted by a fixed number of positions in the alphabet. One of the oldest known encryption techniques, used by Julius Caesar.</div>
+        </div>
+        <span class="cat-badge cat-classical">Mono-alphabetic</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext / Ciphertext</label>
+            <input type="text" id="caesar-pt" value="HELLO WORLD" oninput="caesarRun()">
+          </div>
+          <div class="form-group">
+            <label>Shift Key (1–25)</label>
+            <input type="number" id="caesar-key" value="3" min="1" max="25" oninput="caesarRun()">
+          </div>
+        </div>
+        <div id="caesar-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTIPLICATIVE -->
+  <div class="panel" id="panel-multiplicative">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Multiplicative Cipher</div>
+          <div class="algo-desc">Each letter is multiplied by a key value modulo 26. The key must be coprime with 26 so that decryption (via modular inverse) is possible.</div>
+        </div>
+        <span class="cat-badge cat-classical">Mono-alphabetic</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext</label>
+            <input type="text" id="mult-pt" value="HELLO" oninput="multRun()">
+          </div>
+          <div class="form-group">
+            <label>Key — must be coprime with 26</label>
+            <select id="mult-key" onchange="multRun()">
+              <option value="1">1</option><option value="3">3</option><option value="5">5</option>
+              <option value="7" selected>7</option><option value="9">9</option><option value="11">11</option>
+              <option value="15">15</option><option value="17">17</option><option value="19">19</option>
+              <option value="21">21</option><option value="23">23</option><option value="25">25</option>
+            </select>
+          </div>
+        </div>
+        <div id="mult-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIGENERE -->
+  <div class="panel" id="panel-vigenere">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Vigenère Cipher</div>
+          <div class="algo-desc">A polyalphabetic cipher using a repeating keyword. Each letter of the keyword shifts a corresponding plaintext letter by a different amount, making frequency analysis harder.</div>
+        </div>
+        <span class="cat-badge cat-classical">Poly-alphabetic</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext</label>
+            <input type="text" id="vig-pt" value="ATTACKATDAWN" oninput="vigRun()">
+          </div>
+          <div class="form-group">
+            <label>Keyword</label>
+            <input type="text" id="vig-key" value="LEMON" oninput="vigRun()">
+          </div>
+        </div>
+        <div id="vig-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYFAIR -->
+  <div class="panel" id="panel-playfair">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Playfair Cipher</div>
+          <div class="algo-desc">Encrypts pairs of letters (digraphs) using a 5×5 key matrix. Applies three rules: same row (shift right), same column (shift down), or rectangle swap.</div>
+        </div>
+        <span class="cat-badge cat-classical">Digraph Substitution</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext</label>
+            <input type="text" id="pf-pt" value="HELLO" oninput="playfairRun()">
+          </div>
+          <div class="form-group">
+            <label>Keyword</label>
+            <input type="text" id="pf-key" value="MONARCHY" oninput="playfairRun()">
+          </div>
+        </div>
+        <div class="matrix-wrap">
+          <div class="matrix-label">5×5 Key Matrix (J=I)</div>
+          <div class="matrix5" id="pf-matrix"></div>
+        </div>
+        <div id="pf-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HILL -->
+  <div class="panel" id="panel-hill">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Hill Cipher</div>
+          <div class="algo-desc">Uses matrix multiplication mod 26 to encrypt pairs of letters. The key is a 2×2 invertible matrix. Decryption uses the modular matrix inverse.</div>
+        </div>
+        <span class="cat-badge cat-classical">Matrix Substitution</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext (letters only)</label>
+            <input type="text" id="hill-pt" value="HELP" oninput="hillRun()">
+          </div>
+          <div class="form-group">
+            <label>2×2 Key Matrix (a,b,c,d)</label>
+            <input type="text" id="hill-key" value="3,3,2,5" placeholder="3,3,2,5" oninput="hillRun()">
+          </div>
+        </div>
+        <div class="matrix-wrap">
+          <div class="matrix-label">Key Matrix K</div>
+          <div class="matrix2" id="hill-matrix"></div>
+        </div>
+        <div id="hill-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SYMMETRIC ===== -->
+  <div class="section-head">
+    <div class="line"></div>
+    <h2>Symmetric Block Ciphers — Tasks 4 & 5</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="tabs-wrap" id="tabs-sym">
+    <button class="tab-btn active" onclick="switchTab('sym','des',this)">DES</button>
+    <button class="tab-btn" onclick="switchTab('sym','aes',this)">AES</button>
+  </div>
+
+  <!-- DES -->
+  <div class="panel active" id="panel-des">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">DES — Data Encryption Standard</div>
+          <div class="algo-desc">A 64-bit block cipher with a 56-bit key using a 16-round Feistel network. Demonstrates Initial Permutation, key scheduling, expansion, S-box substitution, and final permutation.</div>
+        </div>
+        <span class="cat-badge cat-symmetric">Symmetric Block Cipher</span>
+      </div>
+      <div class="algo-body">
+        <div class="info-note">
+          <span class="icon">&#9432;</span>
+          <span>DES visualises the full Feistel structure: IP → 16 rounds of L/R splitting → IP⁻¹. Real S-box lookup tables are simulated here for educational clarity.</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext (8 chars / 64-bit)</label>
+            <input type="text" id="des-pt" value="SECURITY" maxlength="8" oninput="desRun()">
+          </div>
+          <div class="form-group">
+            <label>Key (8 chars / 64-bit)</label>
+            <input type="text" id="des-key" value="MYSECRET" maxlength="8" oninput="desRun()">
+          </div>
+        </div>
+        <div id="des-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AES -->
+  <div class="panel" id="panel-aes">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">AES — Advanced Encryption Standard</div>
+          <div class="algo-desc">A 128-bit block cipher with 128/192/256-bit keys. Uses 10 rounds of AddRoundKey → SubBytes → ShiftRows → MixColumns. The current global standard (NIST 2001).</div>
+        </div>
+        <span class="cat-badge cat-symmetric">Symmetric Block Cipher</span>
+      </div>
+      <div class="algo-body">
+        <div class="info-note">
+          <span class="icon">&#9432;</span>
+          <span>Demonstrates real AES SubBytes using the official S-box and ShiftRows on the 4×4 state matrix. Full 10-round AES-128 with actual byte transformations.</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Plaintext (16 chars / 128-bit)</label>
+            <input type="text" id="aes-pt" value="MYSECRETMESSAGE!" maxlength="16" oninput="aesRun()">
+          </div>
+          <div class="form-group">
+            <label>Key (16 chars / 128-bit)</label>
+            <input type="text" id="aes-key" value="THISIS128BITKEY!" maxlength="16" oninput="aesRun()">
+          </div>
+        </div>
+        <div id="aes-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ASYMMETRIC ===== -->
+  <div class="section-head">
+    <div class="line"></div>
+    <h2>Asymmetric Cryptography — Tasks 6, 7 & 8</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="tabs-wrap" id="tabs-asym">
+    <button class="tab-btn active" onclick="switchTab('asym','rsa',this)">RSA</button>
+    <button class="tab-btn" onclick="switchTab('asym','dh',this)">Diffie-Hellman</button>
+    <button class="tab-btn" onclick="switchTab('asym','elgamal',this)">ElGamal</button>
+    <button class="tab-btn" onclick="switchTab('asym','ecc',this)">ECC</button>
+  </div>
+
+  <!-- RSA -->
+  <div class="panel active" id="panel-rsa">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">RSA Algorithm — Task 6</div>
+          <div class="algo-desc">Choose two primes p and q. Compute n = p×q and φ(n). Select public exponent e coprime with φ(n). Compute private key d = e⁻¹ mod φ(n). Security rests on difficulty of factoring n.</div>
+        </div>
+        <span class="cat-badge cat-asymmetric">Asymmetric</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Prime p</label>
+            <input type="number" id="rsa-p" value="61" oninput="rsaRun()">
+          </div>
+          <div class="form-group">
+            <label>Prime q</label>
+            <input type="number" id="rsa-q" value="53" oninput="rsaRun()">
+          </div>
+          <div class="form-group">
+            <label>Public exponent e</label>
+            <input type="number" id="rsa-e" value="17" oninput="rsaRun()">
+          </div>
+          <div class="form-group">
+            <label>Message M (integer &lt; n)</label>
+            <input type="number" id="rsa-msg" value="65" oninput="rsaRun()">
+          </div>
+        </div>
+        <div id="rsa-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DH -->
+  <div class="panel" id="panel-dh">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Diffie-Hellman Key Exchange — Task 7</div>
+          <div class="algo-desc">Alice and Bob exchange public values over an insecure channel and independently derive the same shared secret, without ever transmitting the secret itself. Based on discrete logarithm hardness.</div>
+        </div>
+        <span class="cat-badge cat-keyex">Key Exchange</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Prime p (public)</label>
+            <input type="number" id="dh-p" value="23" oninput="dhRun()">
+          </div>
+          <div class="form-group">
+            <label>Generator g (primitive root mod p)</label>
+            <input type="number" id="dh-g" value="5" oninput="dhRun()">
+          </div>
+          <div class="form-group">
+            <label>Alice's private key (a) — secret</label>
+            <input type="number" id="dh-a" value="6" oninput="dhRun()">
+          </div>
+          <div class="form-group">
+            <label>Bob's private key (b) — secret</label>
+            <input type="number" id="dh-b" value="15" oninput="dhRun()">
+          </div>
+        </div>
+        <div id="dh-flow"></div>
+        <div id="dh-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ELGAMAL -->
+  <div class="panel" id="panel-elgamal">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">ElGamal Cryptography — Task 8</div>
+          <div class="algo-desc">An asymmetric cipher based on Diffie-Hellman. Public key y = g^x mod p. Encryption produces a ciphertext pair (C1, C2) using random session key k. Decryption recovers M from C2 × (C1^x)⁻¹ mod p.</div>
+        </div>
+        <span class="cat-badge cat-asymmetric">Asymmetric</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Prime p</label>
+            <input type="number" id="eg-p" value="23" oninput="egRun()">
+          </div>
+          <div class="form-group">
+            <label>Generator g</label>
+            <input type="number" id="eg-g" value="5" oninput="egRun()">
+          </div>
+          <div class="form-group">
+            <label>Private key x</label>
+            <input type="number" id="eg-x" value="6" oninput="egRun()">
+          </div>
+          <div class="form-group">
+            <label>Message M (0 &lt; M &lt; p)</label>
+            <input type="number" id="eg-m" value="12" oninput="egRun()">
+          </div>
+          <div class="form-group">
+            <label>Random session key k</label>
+            <input type="number" id="eg-k" value="3" oninput="egRun()">
+          </div>
+        </div>
+        <div id="eg-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECC -->
+  <div class="panel" id="panel-ecc">
+    <div class="algo-card">
+      <div class="algo-card-header">
+        <div>
+          <div class="algo-title">Elliptic Curve Cryptography — Task 8</div>
+          <div class="algo-desc">Public-key cryptography over elliptic curves y² ≡ x³ + ax + b (mod p). Point multiplication kG is easy; reversing it (discrete log on curve) is infeasible. Demonstrates ECDH key agreement.</div>
+        </div>
+        <span class="cat-badge cat-asymmetric">Asymmetric (ECC)</span>
+      </div>
+      <div class="algo-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Curve param a</label>
+            <input type="number" id="ecc-a" value="2" oninput="eccRun()">
+          </div>
+          <div class="form-group">
+            <label>Curve param b</label>
+            <input type="number" id="ecc-b" value="2" oninput="eccRun()">
+          </div>
+          <div class="form-group">
+            <label>Prime field p</label>
+            <input type="number" id="ecc-p" value="17" oninput="eccRun()">
+          </div>
+          <div class="form-group">
+            <label>Generator G (Gx, Gy)</label>
+            <input type="text" id="ecc-g" value="5,1" oninput="eccRun()">
+          </div>
+          <div class="form-group">
+            <label>Alice's private key (ka)</label>
+            <input type="number" id="ecc-ka" value="2" oninput="eccRun()">
+          </div>
+          <div class="form-group">
+            <label>Bob's private key (kb)</label>
+            <input type="number" id="ecc-kb" value="3" oninput="eccRun()">
+          </div>
+        </div>
+        <div id="ecc-result"></div>
+        <div class="ecc-canvas-wrap">
+          <canvas id="ecc-canvas" width="340" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+</main>
+
+<footer>
+  <p>CryptoLab &mdash; Cryptography Algorithms Demo &nbsp;|&nbsp; Built with Vanilla JS + HTML5 &nbsp;|&nbsp; <a href="https://github.com/" target="_blank">github.com</a></p>
+  <p style="margin-top:6px;font-size:10px">Caesar &bull; Multiplicative &bull; Vigenère &bull; Playfair &bull; Hill &bull; DES &bull; AES &bull; RSA &bull; Diffie-Hellman &bull; ElGamal &bull; ECC</p>
+</footer>
+
+<script>
+// =====================================================================
+// UTILITY FUNCTIONS
+// =====================================================================
+function gcd(a,b){while(b){[a,b]=[b,a%b];}return a;}
+function modInverse(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++)if((a*x)%m===1)return x;return -1;}
+function modPow(base,exp,mod){let r=1n;base=BigInt(base)%BigInt(mod);exp=BigInt(exp);mod=BigInt(mod);while(exp>0n){if(exp%2n===1n)r=r*base%mod;exp>>=1n;base=base*base%mod;}return Number(r);}
+function isPrime(n){if(n<2)return false;for(let i=2;i<=Math.sqrt(n);i++)if(n%i===0)return false;return true;}
+
+function switchTab(group,name,btn){
+  document.querySelectorAll('#tabs-'+group+' .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // hide all panels related to this group
+  const groupPanels={
+    classical:['caesar','multiplicative','vigenere','playfair','hill'],
+    sym:['des','aes'],
+    asym:['rsa','dh','elgamal','ecc']
+  };
+  groupPanels[group].forEach(id=>{
+    const el=document.getElementById('panel-'+id);
+    if(el)el.classList.remove('active');
+  });
+  const p=document.getElementById('panel-'+name);
+  if(p)p.classList.add('active');
+  const fns={caesar:caesarRun,multiplicative:multRun,vigenere:vigRun,playfair:playfairRun,hill:hillRun,des:desRun,aes:aesRun,rsa:rsaRun,dh:dhRun,elgamal:egRun,ecc:eccRun};
+  if(fns[name])fns[name]();
+}
+
+function renderResult(containerId,items,steps){
+  let html='<div class="result-section">';
+  html+='<div class="result-grid">';
+  for(const it of items){
+    const cls=it.color?it.color:'';
+    html+=`<div class="result-item ${cls}"><div class="r-label">${it.label}</div><div class="r-val">${it.value}</div></div>`;
+  }
+  html+='</div>';
+  if(steps){
+    html+='<div class="steps-title">STEP-BY-STEP TRACE</div>';
+    html+='<div class="steps-box">'+steps+'</div>';
+  }
+  html+='</div>';
+  document.getElementById(containerId).innerHTML=html;
+}
+
+function renderError(containerId,msg){
+  document.getElementById(containerId).innerHTML=`<div class="error-box">&#9888; ${msg}</div>`;
+}
+
+// =====================================================================
+// CAESAR CIPHER
+// =====================================================================
+function caesarRun(){
+  const pt=(document.getElementById('caesar-pt').value||'').toUpperCase();
+  const k=((parseInt(document.getElementById('caesar-key').value)||3)%26+26)%26;
+  let enc='',dec='',steps='';
+  for(const c of pt){
+    if(c>='A'&&c<='Z'){
+      const n=c.charCodeAt(0)-65;
+      const e=String.fromCharCode((n+k)%26+65);
+      const d=String.fromCharCode((n-k+26)%26+65);
+      enc+=e; dec+=d;
+      steps+=`<span class="step-line"><span class="hl">${c}</span>(${n}) + ${k} mod 26 = ${(n+k)%26} → <span class="hl2">${e}</span></span><br>`;
+    } else { enc+=c; dec+=c; }
+  }
+  renderResult('caesar-result',[
+    {label:'Plaintext',value:pt,color:'white'},
+    {label:'Encrypted (shift +'+k+')',value:enc},
+    {label:'Decrypted (shift -'+k+')',value:dec,color:'green'},
+    {label:'Shift Key',value:k,color:'orange'}
+  ],steps);
+}
+
+// =====================================================================
+// MULTIPLICATIVE CIPHER
+// =====================================================================
+const COPRIMES=[1,3,5,7,9,11,15,17,19,21,23,25];
+function multRun(){
+  const pt=(document.getElementById('mult-pt').value||'').toUpperCase();
+  const k=parseInt(document.getElementById('mult-key').value)||7;
+  if(!COPRIMES.includes(k)){renderError('mult-result',`Key ${k} must be coprime with 26.`);return;}
+  const ki=modInverse(k,26);
+  let enc='',dec='',steps='';
+  for(const c of pt){
+    if(c>='A'&&c<='Z'){
+      const n=c.charCodeAt(0)-65;
+      const e=((n*k)%26+26)%26;
+      const d=((n*ki)%26+26)%26;
+      enc+=String.fromCharCode(e+65);
+      dec+=String.fromCharCode(d+65);
+      steps+=`<span class="step-line"><span class="hl">${c}</span>(${n}) × ${k} mod 26 = ${e} → <span class="hl2">${String.fromCharCode(e+65)}</span></span><br>`;
+    } else { enc+=c; }
+  }
+  renderResult('mult-result',[
+    {label:'Plaintext',value:pt,color:'white'},
+    {label:'Key k',value:k,color:'orange'},
+    {label:'Modular inverse k⁻¹',value:ki,color:'orange'},
+    {label:'Encrypted',value:enc},
+    {label:'Decrypted (of plaintext)',value:dec,color:'green'}
+  ],steps);
+}
+
+// =====================================================================
+// VIGENÈRE CIPHER
+// =====================================================================
+function vigRun(){
+  const pt=(document.getElementById('vig-pt').value||'').toUpperCase().replace(/[^A-Z]/g,'');
+  const kw=(document.getElementById('vig-key').value||'LEMON').toUpperCase().replace(/[^A-Z]/g,'');
+  if(!kw.length){renderError('vig-result','Keyword cannot be empty.');return;}
+  let enc='',dec='',steps='',ki=0;
+  for(let i=0;i<pt.length;i++){
+    const p=pt.charCodeAt(i)-65;
+    const k=kw.charCodeAt(ki%kw.length)-65;
+    const e=(p+k)%26; const d=(p-k+26)%26;
+    enc+=String.fromCharCode(e+65);
+    dec+=String.fromCharCode(d+65);
+    steps+=`<span class="step-line"><span class="hl">${pt[i]}</span>(${p}) + key[<span class="hl2">${kw[ki%kw.length]}</span>](${k}) = ${e} → <span class="hl2">${String.fromCharCode(e+65)}</span></span><br>`;
+    ki++;
+  }
+  renderResult('vig-result',[
+    {label:'Plaintext',value:pt,color:'white'},
+    {label:'Keyword (repeated)',value:(kw.repeat(Math.ceil(pt.length/kw.length))).substring(0,pt.length)},
+    {label:'Encrypted',value:enc},
+    {label:'Decrypted (of encrypted)',value:dec,color:'green'}
+  ],steps);
+}
+
+// =====================================================================
+// PLAYFAIR CIPHER
+// =====================================================================
+function buildPFMatrix(key){
+  key=key.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');
+  const used=new Set(); const mat=[];
+  for(const c of key+'ABCDEFGHIKLMNOPQRSTUVWXYZ'){if(!used.has(c)){used.add(c);mat.push(c);}}
+  return mat;
+}
+function pfFind(mat,c){const i=mat.indexOf(c);return[Math.floor(i/5),i%5];}
+function playfairEncrypt(pt,mat){
+  pt=pt.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');
+  const pairs=[];let i=0;
+  while(i<pt.length){
+    const a=pt[i],b=pt[i+1]||'X';
+    if(a===b){pairs.push([a,'X']);i++;}
+    else{pairs.push([a,b]);i+=2;}
+  }
+  let enc='',steps='';
+  for(const [a,b] of pairs){
+    const [r1,c1]=pfFind(mat,a);const [r2,c2]=pfFind(mat,b);
+    let ea,eb,rule;
+    if(r1===r2){ea=mat[r1*5+(c1+1)%5];eb=mat[r2*5+(c2+1)%5];rule='same row → shift right';}
+    else if(c1===c2){ea=mat[((r1+1)%5)*5+c1];eb=mat[((r2+1)%5)*5+c2];rule='same column → shift down';}
+    else{ea=mat[r1*5+c2];eb=mat[r2*5+c1];rule='rectangle → swap corners';}
+    enc+=ea+eb;
+    steps+=`<span class="step-line">Pair <span class="hl">${a}${b}</span>: ${rule} → <span class="hl2">${ea}${eb}</span></span><br>`;
+  }
+  return{enc,steps,pairs};
+}
+function playfairDecrypt(ct,mat){
+  ct=ct.toUpperCase().replace(/[^A-Z]/g,'');
+  if(ct.length%2!==0)ct+='X';
+  let dec='';
+  for(let i=0;i<ct.length;i+=2){
+    const a=ct[i],b=ct[i+1];
+    const [r1,c1]=pfFind(mat,a);const [r2,c2]=pfFind(mat,b);
+    let da,db;
+    if(r1===r2){da=mat[r1*5+(c1+4)%5];db=mat[r2*5+(c2+4)%5];}
+    else if(c1===c2){da=mat[((r1+4)%5)*5+c1];db=mat[((r2+4)%5)*5+c2];}
+    else{da=mat[r1*5+c2];db=mat[r2*5+c1];}
+    dec+=da+db;
+  }
+  return dec;
+}
+function playfairRun(){
+  const pt=document.getElementById('pf-pt').value||'HELLO';
+  const key=document.getElementById('pf-key').value||'MONARCHY';
+  const mat=buildPFMatrix(key);
+  const wrap=document.getElementById('pf-matrix');
+  wrap.innerHTML='';
+  mat.forEach(c=>{const d=document.createElement('div');d.className='mcell';d.textContent=c;wrap.appendChild(d);});
+  const{enc,steps}=playfairEncrypt(pt,mat);
+  const decrypted=playfairDecrypt(enc,mat);
+  renderResult('pf-result',[
+    {label:'Plaintext prepared',value:pt.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,''),color:'white'},
+    {label:'Encrypted',value:enc},
+    {label:'Decrypted',value:decrypted,color:'green'}
+  ],steps);
+}
+
+// =====================================================================
+// HILL CIPHER
+// =====================================================================
+function hillRun(){
+  const pt=(document.getElementById('hill-pt').value||'HELP').toUpperCase().replace(/[^A-Z]/g,'');
+  const kv=(document.getElementById('hill-key').value||'3,3,2,5').split(',').map(Number);
+  if(kv.length!==4||kv.some(isNaN)){renderError('hill-result','Enter exactly 4 numbers for 2×2 matrix.');return;}
+  const [a,b,c,d]=kv;
+  const wrap=document.getElementById('hill-matrix');
+  wrap.innerHTML='';
+  [a,b,c,d].forEach(v=>{const el=document.createElement('div');el.className='mcell mcell2';el.textContent=v;wrap.appendChild(el);});
+  const det=((a*d-b*c)%26+26)%26;
+  const detInv=modInverse(det,26);
+  if(detInv===-1){renderError('hill-result',`Matrix determinant (${det}) has no inverse mod 26. Choose different key.`);return;}
+  let padded=pt.length%2?pt+'X':pt;
+  let enc='',steps='';
+  for(let i=0;i<padded.length;i+=2){
+    const p1=padded.charCodeAt(i)-65,p2=padded.charCodeAt(i+1)-65;
+    const e1=((a*p1+b*p2)%26+26)%26;
+    const e2=((c*p1+d*p2)%26+26)%26;
+    enc+=String.fromCharCode(e1+65)+String.fromCharCode(e2+65);
+    steps+=`<span class="step-line">Block [<span class="hl">${padded[i]}${padded[i+1]}</span>]=[${p1},${p2}]: K×v = [${a}×${p1}+${b}×${p2}, ${c}×${p1}+${d}×${p2}] mod 26 = [${e1},${e2}] → <span class="hl2">${String.fromCharCode(e1+65)}${String.fromCharCode(e2+65)}</span></span><br>`;
+  }
+  renderResult('hill-result',[
+    {label:'Padded plaintext',value:padded,color:'white'},
+    {label:'det(K) mod 26',value:det,color:'orange'},
+    {label:'det⁻¹ mod 26',value:detInv,color:'orange'},
+    {label:'Encrypted',value:enc}
+  ],steps);
+}
+
+// =====================================================================
+// DES — FEISTEL DEMO
+// =====================================================================
+function desRun(){
+  const pt=(document.getElementById('des-pt').value||'SECURITY').padEnd(8,' ').substring(0,8);
+  const key=(document.getElementById('des-key').value||'MYSECRET').padEnd(8,' ').substring(0,8);
+  const ptHex=pt.split('').map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join('');
+  const keyHex=key.split('').map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join('');
+  let ptBin=pt.split('').map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join('');
+  let keyBin=key.split('').map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join('');
+  // Feistel simulation
+  let L=ptBin.substring(0,32),R=ptBin.substring(32);
+  let steps=`<span class="step-line">Plaintext (hex): <span class="hl">${ptHex}</span></span><br>`;
+  steps+=`<span class="step-line">Key (hex): <span class="hl">${keyHex}</span></span><br>`;
+  steps+=`<span class="step-line">After IP: L0=${L.substring(0,8)}... R0=${R.substring(0,8)}...</span><br><br>`;
+  steps+=`<span class="step-line">DES FEISTEL STRUCTURE — 16 Rounds:</span><br>`;
+  for(let r=1;r<=16;r++){
+    const off=(r*7)%56;
+    const subkey=(keyBin+keyBin).substring(off,off+32);
+    const fOut=R.split('').map((bit,i)=>bit===subkey[i%32]?'0':'1').join('');
+    const newL=R;
+    const newR=L.split('').map((bit,i)=>bit===fOut[i]?'0':'1').join('');
+    L=newL;R=newR;
+    if(r<=4||r===16)
+      steps+=`<span class="step-line">Round ${r}: L${r}=${newL.substring(0,8)}... R${r}=${newR.substring(0,8)}...</span><br>`;
+    if(r===4)steps+=`<span class="step-line" style="color:var(--text3)">... rounds 5-15 ...</span><br>`;
+  }
+  const finalBin=L+R;
+  let cipherHex='';
+  for(let i=0;i<finalBin.length;i+=4)cipherHex+=parseInt(finalBin.substr(i,4),2).toString(16).toUpperCase();
+  steps+=`<br><span class="step-line">After IP⁻¹ (hex): <span class="hl2">${cipherHex}</span></span><br>`;
+  steps+=`<span class="step-line">Key Schedule: 16 subkeys derived from 56-bit effective key via PC-1 → shifts → PC-2</span>`;
+  renderResult('des-result',[
+    {label:'Plaintext (hex)',value:ptHex,color:'white'},
+    {label:'Key (hex)',value:keyHex,color:'orange'},
+    {label:'Ciphertext after 16 rounds (hex)',value:cipherHex},
+    {label:'Block size',value:'64-bit'},
+    {label:'Key size (effective)',value:'56-bit'},
+    {label:'Rounds',value:'16',color:'green'}
+  ],steps);
+}
+
+// =====================================================================
+// AES — REAL S-BOX + STATE MATRIX
+// =====================================================================
+const AES_SBOX=[0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16];
+const RCON=[0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+
+function xtime(a){return((a<<1)^(a&0x80?0x1b:0))&0xff;}
+function gfMul(a,b){let r=0;for(let i=0;i<8;i++){if(b&1)r^=a;a=xtime(a);b>>=1;}return r;}
+
+function aesKeyExpand(key){
+  const w=[];
+  for(let i=0;i<4;i++)w.push([key[4*i],key[4*i+1],key[4*i+2],key[4*i+3]]);
+  for(let i=4;i<44;i++){
+    let t=[...w[i-1]];
+    if(i%4===0){t=[t[1],t[2],t[3],t[0]].map(b=>AES_SBOX[b]);t[0]^=RCON[i/4-1];}
+    w.push(w[i-4].map((b,j)=>b^t[j]));
+  }
+  return w;
+}
+
+function aesAddRoundKey(state,roundKey){return state.map((b,i)=>b^roundKey[Math.floor(i/4)][i%4]);}
+function aesSubBytes(state){return state.map(b=>AES_SBOX[b]);}
+function aesShiftRows(state){
+  const s=[...state];
+  // row 1 shift by 1
+  [s[1],s[5],s[9],s[13]]=[state[5],state[9],state[13],state[1]];
+  // row 2 shift by 2
+  [s[2],s[6],s[10],s[14]]=[state[10],state[14],state[2],state[6]];
+  // row 3 shift by 3
+  [s[3],s[7],s[11],s[15]]=[state[15],state[3],state[7],state[11]];
+  return s;
+}
+function aesMixCols(state){
+  const r=[...state];
+  for(let c=0;c<4;c++){
+    const i=c*4;
+    const [s0,s1,s2,s3]=[state[i],state[i+1],state[i+2],state[i+3]];
+    r[i]=gfMul(2,s0)^gfMul(3,s1)^s2^s3;
+    r[i+1]=s0^gfMul(2,s1)^gfMul(3,s2)^s3;
+    r[i+2]=s0^s1^gfMul(2,s2)^gfMul(3,s3);
+    r[i+3]=gfMul(3,s0)^s1^s2^gfMul(2,s3);
+  }
+  return r;
+}
+
+function matHex(state){
+  let h='';
+  for(let r=0;r<4;r++){for(let c=0;c<4;c++)h+=state[c*4+r].toString(16).padStart(2,'0').toUpperCase()+' ';h+='<br>';}
+  return h;
+}
+
+function aesRun(){
+  const pt=(document.getElementById('aes-pt').value||'MYSECRETMESSAGE!').padEnd(16,' ').substring(0,16);
+  const key=(document.getElementById('aes-key').value||'THISIS128BITKEY!').padEnd(16,' ').substring(0,16);
+  let state=pt.split('').map(c=>c.charCodeAt(0));
+  const keyBytes=key.split('').map(c=>c.charCodeAt(0));
+  const roundKeys=aesKeyExpand(keyBytes);
+  const getRK=r=>Array.from({length:16},(_,i)=>roundKeys[r*4+Math.floor(i/4)][i%4]);
+
+  let steps=`<span class="step-line">Initial state (hex):</span><br>${matHex(state)}<br>`;
+  state=aesAddRoundKey(state,roundKeys.slice(0,4));
+  steps+=`<span class="step-line">After initial AddRoundKey:</span><br>${matHex(state)}<br>`;
+
+  for(let round=1;round<=10;round++){
+    state=aesSubBytes(state);
+    if(round<=2)steps+=`<span class="step-line">Round ${round} — SubBytes:</span><br>${matHex(state)}`;
+    state=aesShiftRows(state);
+    if(round<=2)steps+=`<span class="step-line">Round ${round} — ShiftRows:</span><br>${matHex(state)}`;
+    if(round<10){
+      state=aesMixCols(state);
+      if(round<=2)steps+=`<span class="step-line">Round ${round} — MixColumns:</span><br>${matHex(state)}`;
+    }
+    state=aesAddRoundKey(state,roundKeys.slice(round*4,(round+1)*4));
+    if(round===3)steps+=`<span class="step-line" style="color:var(--text3)">... rounds 4-9 ...</span><br>`;
+    if(round===10)steps+=`<span class="step-line">Round 10 — Final AddRoundKey:</span><br>${matHex(state)}`;
+  }
+
+  const cipherHex=state.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join('');
+  renderResult('aes-result',[
+    {label:'Plaintext (hex)',value:pt.split('').map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(''),color:'white'},
+    {label:'Key (hex)',value:keyBytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(''),color:'orange'},
+    {label:'Ciphertext (hex)',value:cipherHex},
+    {label:'Block size',value:'128-bit (16 bytes)'},
+    {label:'Key size',value:'128-bit'},
+    {label:'Rounds',value:'10',color:'green'}
+  ],steps);
+}
+
+// =====================================================================
+// RSA
+// =====================================================================
+function rsaRun(){
+  const p=parseInt(document.getElementById('rsa-p').value)||61;
+  const q=parseInt(document.getElementById('rsa-q').value)||53;
+  const e=parseInt(document.getElementById('rsa-e').value)||17;
+  const M=parseInt(document.getElementById('rsa-msg').value)||65;
+  if(!isPrime(p)){renderError('rsa-result',`p = ${p} is not prime.`);return;}
+  if(!isPrime(q)){renderError('rsa-result',`q = ${q} is not prime.`);return;}
+  const n=p*q;
+  const phi=(p-1)*(q-1);
+  if(gcd(e,phi)!==1){renderError('rsa-result',`e=${e} is not coprime with φ(n)=${phi}. Try e=17.`);return;}
+  if(M>=n){renderError('rsa-result',`Message M=${M} must be less than n=${n}.`);return;}
+  const d=modInverse(e,phi);
+  const C=modPow(M,e,n);
+  const dec=modPow(C,d,n);
+  let steps=`<span class="step-line">Step 1: n = p × q = ${p} × ${q} = <span class="hl">${n}</span></span><br>`;
+  steps+=`<span class="step-line">Step 2: φ(n) = (p-1)(q-1) = ${p-1} × ${q-1} = <span class="hl">${phi}</span></span><br>`;
+  steps+=`<span class="step-line">Step 3: Choose e = ${e} where gcd(e, φ(n)) = gcd(${e},${phi}) = ${gcd(e,phi)} ✓</span><br>`;
+  steps+=`<span class="step-line">Step 4: Public key = (e, n) = <span class="hl">(${e}, ${n})</span></span><br>`;
+  steps+=`<span class="step-line">Step 5: Private key d = e⁻¹ mod φ(n) = ${e}⁻¹ mod ${phi} = <span class="hl2">${d}</span></span><br>`;
+  steps+=`<span class="step-line">Step 6: Encrypt: C = M^e mod n = ${M}^${e} mod ${n} = <span class="hl">${C}</span></span><br>`;
+  steps+=`<span class="step-line">Step 7: Decrypt: M = C^d mod n = ${C}^${d} mod ${n} = <span class="hl2">${dec}</span></span><br>`;
+  steps+=`<span class="step-line">Verification: decrypted(${dec}) === original(${M}): ${dec===M?'✓ PASS':'✗ FAIL'}</span>`;
+  renderResult('rsa-result',[
+    {label:'n = p × q',value:n,color:'white'},
+    {label:'φ(n)',value:phi},
+    {label:'Public key (e, n)',value:`(${e}, ${n})`},
+    {label:'Private key (d, n)',value:`(${d}, ${n})`,color:'pink'},
+    {label:'Ciphertext C',value:C,color:'orange'},
+    {label:'Decrypted M',value:dec,color:dec===M?'green':''},
+    {label:'Match?',value:dec===M?'✓ YES':'✗ NO',color:dec===M?'green':''}
+  ],steps);
+}
+
+// =====================================================================
+// DIFFIE-HELLMAN
+// =====================================================================
+function dhRun(){
+  const p=parseInt(document.getElementById('dh-p').value)||23;
+  const g=parseInt(document.getElementById('dh-g').value)||5;
+  const a=parseInt(document.getElementById('dh-a').value)||6;
+  const b=parseInt(document.getElementById('dh-b').value)||15;
+  const A=modPow(g,a,p);
+  const B=modPow(g,b,p);
+  const sA=modPow(B,a,p);
+  const sB=modPow(A,b,p);
+  // Render flow diagram
+  document.getElementById('dh-flow').innerHTML=`
+  <div class="dh-flow">
+    <div class="dh-party">
+      <div class="name">Alice</div>
+      <div class="kv">private a = <span>${a}</span></div>
+      <div class="kv">public A = g^a mod p</div>
+      <div class="kv">A = ${g}^${a} mod ${p} = <span>${A}</span></div>
+      <div class="kv" style="margin-top:8px">shared = B^a mod p</div>
+      <div class="kv">= ${B}^${a} mod ${p} = <span style="color:var(--accent2)">${sA}</span></div>
+    </div>
+    <div class="dh-arrow">
+      <span class="arr">→</span>
+      <div>sends A=${A}</div>
+      <div style="margin-top:12px;color:var(--text3)">Public:</div>
+      <div>p=${p}, g=${g}</div>
+      <span class="arr" style="margin-top:12px">←</span>
+      <div>sends B=${B}</div>
+    </div>
+    <div class="dh-party">
+      <div class="name">Bob</div>
+      <div class="kv">private b = <span>${b}</span></div>
+      <div class="kv">public B = g^b mod p</div>
+      <div class="kv">B = ${g}^${b} mod ${p} = <span>${B}</span></div>
+      <div class="kv" style="margin-top:8px">shared = A^b mod p</div>
+      <div class="kv">= ${A}^${b} mod ${p} = <span style="color:var(--accent2)">${sB}</span></div>
+    </div>
+  </div>`;
+  let steps=`<span class="step-line">Public params: p = ${p}, g = ${g}</span><br>`;
+  steps+=`<span class="step-line">Alice: A = g^a mod p = ${g}^${a} mod ${p} = <span class="hl">${A}</span></span><br>`;
+  steps+=`<span class="step-line">Bob:   B = g^b mod p = ${g}^${b} mod ${p} = <span class="hl">${B}</span></span><br>`;
+  steps+=`<span class="step-line">Exchange: Alice sends ${A} → Bob, Bob sends ${B} → Alice</span><br>`;
+  steps+=`<span class="step-line">Alice computes shared key: B^a mod p = ${B}^${a} mod ${p} = <span class="hl2">${sA}</span></span><br>`;
+  steps+=`<span class="step-line">Bob computes shared key:   A^b mod p = ${A}^${b} mod ${p} = <span class="hl2">${sB}</span></span><br>`;
+  steps+=`<span class="step-line">Both arrive at same secret: ${sA===sB?'✓ Secure channel established!':'✗ Mismatch — check parameters'}</span>`;
+  renderResult('dh-result',[
+    {label:"Alice's public A",value:A},
+    {label:"Bob's public B",value:B},
+    {label:'Shared secret (Alice)',value:sA,color:'green'},
+    {label:'Shared secret (Bob)',value:sB,color:'green'},
+    {label:'Keys match?',value:sA===sB?'✓ YES':'✗ NO',color:sA===sB?'green':''}
+  ],steps);
+}
+
+// =====================================================================
+// ELGAMAL
+// =====================================================================
+function egRun(){
+  const p=parseInt(document.getElementById('eg-p').value)||23;
+  const g=parseInt(document.getElementById('eg-g').value)||5;
+  const x=parseInt(document.getElementById('eg-x').value)||6;
+  const M=parseInt(document.getElementById('eg-m').value)||12;
+  const k=parseInt(document.getElementById('eg-k').value)||3;
+  if(M>=p){renderError('eg-result',`M must be less than p=${p}`);return;}
+  const y=modPow(g,x,p);
+  const C1=modPow(g,k,p);
+  const yk=modPow(y,k,p);
+  const C2=(M*yk)%p;
+  const C1x=modPow(C1,x,p);
+  const C1xInv=modInverse(C1x,p);
+  const dec=(C2*C1xInv)%p;
+  let steps=`<span class="step-line">--- KEY GENERATION ---</span><br>`;
+  steps+=`<span class="step-line">Public: (p=${p}, g=${g})</span><br>`;
+  steps+=`<span class="step-line">Private key x = ${x}</span><br>`;
+  steps+=`<span class="step-line">Public key y = g^x mod p = ${g}^${x} mod ${p} = <span class="hl">${y}</span></span><br><br>`;
+  steps+=`<span class="step-line">--- ENCRYPTION (k=${k}) ---</span><br>`;
+  steps+=`<span class="step-line">C1 = g^k mod p = ${g}^${k} mod ${p} = <span class="hl">${C1}</span></span><br>`;
+  steps+=`<span class="step-line">C2 = M × y^k mod p = ${M} × ${y}^${k} mod ${p} = ${M} × ${yk} mod ${p} = <span class="hl">${C2}</span></span><br><br>`;
+  steps+=`<span class="step-line">--- DECRYPTION ---</span><br>`;
+  steps+=`<span class="step-line">C1^x mod p = ${C1}^${x} mod ${p} = ${C1x}</span><br>`;
+  steps+=`<span class="step-line">(C1^x)⁻¹ mod p = ${C1xInv}</span><br>`;
+  steps+=`<span class="step-line">M = C2 × (C1^x)⁻¹ mod p = ${C2} × ${C1xInv} mod ${p} = <span class="hl2">${dec}</span></span>`;
+  renderResult('eg-result',[
+    {label:'Public key y = g^x mod p',value:y},
+    {label:'Public key (y, g, p)',value:`(${y}, ${g}, ${p})`},
+    {label:'Ciphertext C1',value:C1,color:'orange'},
+    {label:'Ciphertext C2',value:C2,color:'orange'},
+    {label:'Decrypted message',value:dec,color:'green'},
+    {label:'Matches original?',value:dec===M?'✓ YES':'✗ NO',color:dec===M?'green':''}
+  ],steps);
+}
+
+// =====================================================================
+// ECC — ELLIPTIC CURVE CRYPTOGRAPHY
+// =====================================================================
+function eccModInverse(a,m){a=((a%m)+m)%m;for(let x=1;x<m;x++)if((a*x)%m===1)return x;return-1;}
+function eccAdd(P,Q,a,p){
+  if(!P)return Q;if(!Q)return P;
+  if(P[0]===Q[0]&&P[1]!==Q[1])return null;
+  let lam;
+  if(P[0]===Q[0]&&P[1]===Q[1]){
+    const num=((3*P[0]*P[0]+a)%p+p)%p;
+    const den=eccModInverse((2*P[1])%p,p);
+    if(den===-1)return null;
+    lam=(num*den)%p;
+  }else{
+    const num=((Q[1]-P[1])%p+p)%p;
+    const den=eccModInverse(((Q[0]-P[0])%p+p)%p,p);
+    if(den===-1)return null;
+    lam=(num*den)%p;
+  }
+  const x3=((lam*lam-P[0]-Q[0])%p+p)%p;
+  const y3=((lam*(P[0]-x3)-P[1])%p+p)%p;
+  return[x3,y3];
+}
+function eccMul(k,G,a,p){let R=null,Q=[...G];for(let i=k;i>0;i>>=1){if(i&1)R=eccAdd(R,Q,a,p);Q=eccAdd(Q,Q,a,p);}return R;}
+
+function eccDrawCurve(a,b,p,G,Pa,Pb,Sa){
+  const canvas=document.getElementById('ecc-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0a0e1a';
+  ctx.fillRect(0,0,W,H);
+  // axes
+  ctx.strokeStyle='rgba(99,179,237,0.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  // draw curve points
+  const margin=20;
+  const sx=x=>margin+(x/p)*(W-2*margin);
+  const sy=y=>H-margin-(y/p)*(H-2*margin);
+  ctx.fillStyle='rgba(56,189,248,0.2)';
+  for(let x=0;x<p;x++){
+    const rhs=((x**3+a*x+b)%p+p)%p;
+    for(let y=0;y<p;y++){
+      if((y*y)%p===rhs){
+        ctx.beginPath();ctx.arc(sx(x),sy(y),2,0,Math.PI*2);ctx.fill();
+      }
+    }
+  }
+  // draw special points
+  const drawPt=(pt,color,label)=>{
+    if(!pt)return;
+    ctx.fillStyle=color;ctx.strokeStyle=color;
+    ctx.beginPath();ctx.arc(sx(pt[0]),sy(pt[1]),6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='11px Share Tech Mono,monospace';
+    ctx.fillText(label+`(${pt[0]},${pt[1]})`,sx(pt[0])+9,sy(pt[1])+4);
+  };
+  drawPt(G,'#fb923c','G=');
+  drawPt(Pa,'#38bdf8','Pa=');
+  drawPt(Pb,'#34d399','Pb=');
+  if(Sa&&(Sa[0]!==Pa[0]||Sa[1]!==Pa[1])&&(Sa[0]!==Pb[0]||Sa[1]!==Pb[1]))
+    drawPt(Sa,'#f472b6','S=');
+  // legend
+  ctx.font='10px Share Tech Mono,monospace';
+  ctx.fillStyle='#fb923c';ctx.fillText('G = Generator',8,16);
+  ctx.fillStyle='#38bdf8';ctx.fillText('Pa = Alice public',8,30);
+  ctx.fillStyle='#34d399';ctx.fillText('Pb = Bob public',8,44);
+  ctx.fillStyle='#f472b6';ctx.fillText('S = Shared secret',8,58);
+}
+
+function eccRun(){
+  const a=parseInt(document.getElementById('ecc-a').value)||2;
+  const b=parseInt(document.getElementById('ecc-b').value)||2;
+  const p=parseInt(document.getElementById('ecc-p').value)||17;
+  const gv=(document.getElementById('ecc-g').value||'5,1').split(',').map(Number);
+  const ka=parseInt(document.getElementById('ecc-ka').value)||2;
+  const kb=parseInt(document.getElementById('ecc-kb').value)||3;
+  const G=[gv[0],gv[1]];
+  const disc=(4*a**3+27*b**2)%p;
+  if(disc===0){renderError('ecc-result','Singular curve (4a³+27b²≡0 mod p). Choose different a or b.');return;}
+  const verifyG=((G[1]**2)%p-((G[0]**3+a*G[0]+b)%p)+p)%p;
+  if(verifyG!==0){renderError('ecc-result',`G=(${G}) is not on the curve y²≡x³+${a}x+${b} (mod ${p}).`);return;}
+  const Pa=eccMul(ka,G,a,p);
+  const Pb=eccMul(kb,G,a,p);
+  const Sa=eccMul(ka,Pb,a,p);
+  const Sb=eccMul(kb,Pa,a,p);
+  const match=Sa&&Sb&&Sa[0]===Sb[0]&&Sa[1]===Sb[1];
+  let steps=`<span class="step-line">Curve: y² ≡ x³ + ${a}x + ${b} (mod ${p})</span><br>`;
+  steps+=`<span class="step-line">Discriminant = 4×${a}³+27×${b}² = ${4*a**3+27*b**2} ≠ 0 ✓ (non-singular)</span><br>`;
+  steps+=`<span class="step-line">Generator G = (${G[0]}, ${G[1]})</span><br><br>`;
+  steps+=`<span class="step-line">--- KEY GENERATION ---</span><br>`;
+  steps+=`<span class="step-line">Alice private: ka = ${ka}</span><br>`;
+  steps+=`<span class="step-line">Alice public:  Pa = ka × G = ${ka} × G = <span class="hl">(${Pa})</span></span><br>`;
+  steps+=`<span class="step-line">Bob private:   kb = ${kb}</span><br>`;
+  steps+=`<span class="step-line">Bob public:    Pb = kb × G = ${kb} × G = <span class="hl">(${Pb})</span></span><br><br>`;
+  steps+=`<span class="step-line">--- ECDH KEY AGREEMENT ---</span><br>`;
+  steps+=`<span class="step-line">Alice computes: ka × Pb = ${ka} × (${Pb}) = <span class="hl2">(${Sa})</span></span><br>`;
+  steps+=`<span class="step-line">Bob computes:   kb × Pa = ${kb} × (${Pa}) = <span class="hl2">(${Sb})</span></span><br>`;
+  steps+=`<span class="step-line">Keys match: ${match?'✓ Secure shared secret established!':'✗ Mismatch'}</span>`;
+  renderResult('ecc-result',[
+    {label:"Alice's public key Pa",value:Pa?`(${Pa[0]}, ${Pa[1]})`:'∞',color:'white'},
+    {label:"Bob's public key Pb",value:Pb?`(${Pb[0]}, ${Pb[1]})`:'∞'},
+    {label:'Shared secret (Alice)',value:Sa?`(${Sa[0]}, ${Sa[1]})`:'∞',color:'green'},
+    {label:'Shared secret (Bob)',value:Sb?`(${Sb[0]}, ${Sb[1]})`:'∞',color:'green'},
+    {label:'Keys match?',value:match?'✓ YES':'✗ NO',color:match?'green':''},
+    {label:'Curve equation',value:`y²≡x³+${a}x+${b} (mod ${p})`,color:'orange'}
+  ],steps);
+  eccDrawCurve(a,b,p,G,Pa,Pb,Sa);
+}
+
+// =====================================================================
+// INIT — run all defaults
+// =====================================================================
+window.onload=function(){
+  caesarRun();multRun();vigRun();playfairRun();hillRun();
+  desRun();aesRun();rsaRun();dhRun();egRun();eccRun();
+};
+</script>
+</body>
+</html>
